@@ -60,3 +60,5 @@
 .auth-panel input:focus{outline:2px solid #d9d6ff;border-color:#625bd6}
 .auth-submit{width:100%;min-height:48px;margin-top:22px}
 .auth-error{color:#b42336;font-size:14px;min-height:20px}
+
+.formcard .form-open{cursor:pointer}.formcard .danger{margin-top:14px;border-color:#f0c7cb;color:#b42336;background:#fff8f8}.export-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}@media(max-width:760px){.export-actions{justify-content:flex-start}.export-actions .btn{padding:10px 11px;font-size:13px}}
