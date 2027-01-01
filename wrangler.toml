@@ -5,7 +5,7 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "formora-db"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "4a59ebb8-bf71-4899-b613-04c08b08d8bc"
 
 [vars]
 ALLOWED_ORIGIN = "*"
