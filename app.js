@@ -53,4 +53,5 @@ async function authGate(){
   if(!setup&&token){try{await loadRemote();dashboard();return}catch(e){token="";sessionStorage.removeItem(TOKEN_KEY)}}
  }catch(e){$("authTitle").textContent="FORMORA unavailable";$("authHint").textContent=e.message;form.classList.add("hidden")}
 }
-\nasync function route(){let id=location.hash.match(/form=([a-z0-9-]+)/i)?.[1];if(id){publicForm(id);return}authGate()}window.addEventListener("hashchange",route);route();
+
+async function route(){let id=location.hash.match(/form=([a-z0-9-]+)/i)?.[1];if(id){publicForm(id);return}authGate()}window.addEventListener("hashchange",route);route();
