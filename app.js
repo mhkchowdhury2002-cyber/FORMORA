@@ -25,4 +25,32 @@ document.addEventListener("click",async e=>{if(e.target.closest("[data-create]")
 $("responseSearch").addEventListener("input",renderResponses);$("formTitle").oninput=sync;$("formDescription").oninput=sync;
 $("questions").addEventListener("change",e=>{let c=e.target.closest("[data-q]");if(!c)return;let f=get(active),q=f.questions.find(x=>x.id===c.dataset.q);if(e.target.hasAttribute("data-type")){q.type=e.target.value;saveCache();renderQuestions();persist(f)}if(e.target.hasAttribute("data-required")){q.required=e.target.checked;saveCache();persist(f)}});
 $("questions").addEventListener("input",e=>{let c=e.target.closest("[data-q]");if(!c)return;let f=get(active),q=f.questions.find(x=>x.id===c.dataset.q);if(e.target.hasAttribute("data-title"))q.title=e.target.value;if(e.target.dataset.opt!==undefined)q.options[+e.target.dataset.opt]=e.target.value;saveCache();clearTimeout(saveTimer);saveTimer=setTimeout(()=>persist(f),650)});
-async function route(){let id=location.hash.match(/form=([a-z0-9-]+)/i)?.[1];if(id){publicForm(id);return}if(await login())dashboard()}window.addEventListener("hashchange",route);route();
+
+async function authGate(){
+ screen("authScreen");
+ const form=$("authForm"),pw=$("authPassword"),confirm=$("authConfirm"),error=$("authError");
+ error.textContent="";
+ try{
+  const status=await api("/api/admin/status");
+  const setup=!status.configured;
+  $("authTitle").textContent=setup?"Create Admin Password":"Admin Login";
+  $("authHint").textContent=setup?"Create a password to protect your FORMORA workspace. Use at least 12 characters.":"Enter your admin password to open your FORMORA workspace.";
+  $("confirmWrap").classList.toggle("hidden",!setup);
+  confirm.required=setup;pw.autocomplete=setup?"new-password":"current-password";
+  $("authSubmit").textContent=setup?"Create Admin Password":"Sign in";
+  form.onsubmit=async e=>{
+   e.preventDefault();error.textContent="";
+   if(setup&&pw.value!==confirm.value){error.textContent="Passwords do not match.";return}
+   const password=pw.value;
+   try{
+    if(setup)await api("/api/admin/setup",{method:"POST",body:JSON.stringify({password,confirmPassword:confirm.value})});
+    const result=await api("/api/admin/login",{method:"POST",body:JSON.stringify({password})});
+    token=result.token;sessionStorage.setItem(TOKEN_KEY,token);
+    pw.value="";confirm.value="";
+    await loadRemote();dashboard();
+   }catch(err){error.textContent=err.message}
+  };
+  if(!setup&&token){try{await loadRemote();dashboard();return}catch(e){token="";sessionStorage.removeItem(TOKEN_KEY)}}
+ }catch(e){$("authTitle").textContent="FORMORA unavailable";$("authHint").textContent=e.message;form.classList.add("hidden")}
+}
+\nasync function route(){let id=location.hash.match(/form=([a-z0-9-]+)/i)?.[1];if(id){publicForm(id);return}authGate()}window.addEventListener("hashchange",route);route();
