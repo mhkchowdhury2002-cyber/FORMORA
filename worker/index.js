@@ -1,7 +1,7 @@
 const cors=o=>({"Access-Control-Allow-Origin":o||"*","Access-Control-Allow-Methods":"GET,POST,PUT,DELETE,OPTIONS","Access-Control-Allow-Headers":"Content-Type,Authorization","Content-Type":"application/json; charset=utf-8"});
 const out=(x,s=200,h={})=>new Response(JSON.stringify(x),{status:s,headers:h});
 const uid=()=>crypto.randomUUID();
-const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"");
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
 async function hashToken(t){return b64(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))}
 async function authorized(req,env){const token=(req.headers.get("Authorization")||"").replace(/^Bearer /,"");if(!token)return false;const hash=await hashToken(token),row=await env.DB.prepare("SELECT token_hash FROM admin_sessions WHERE token_hash=? AND expires_at>CURRENT_TIMESTAMP").bind(hash).first();return !!row}
 async function ensureAuthTables(DB){await DB.prepare("CREATE TABLE IF NOT EXISTS admin_auth(id INTEGER PRIMARY KEY CHECK(id=1),salt TEXT NOT NULL,password_hash TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();await DB.prepare("CREATE TABLE IF NOT EXISTS admin_sessions(token_hash TEXT PRIMARY KEY,expires_at TEXT NOT NULL)").run()}
